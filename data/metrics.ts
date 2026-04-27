@@ -1,0 +1,12 @@
+export type Metric = {
+  value: number;
+  suffix: string;
+  label: string;
+};
+
+export const metrics: Metric[] = [
+  { value: 2, suffix: "+", label: "Years Experience" },
+  { value: 500, suffix: "+", label: "DSA Problems Solved" },
+  { value: 3, suffix: "+", label: "Production Systems Built" },
+  { value: 10, suffix: "M+", label: "Data Points Processed" },
+];

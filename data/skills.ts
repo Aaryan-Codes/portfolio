@@ -9,43 +9,50 @@ export const skillCards: SkillCard[] = [
   {
     title: "Programming Languages",
     description:
-      "Production-ready languages used across full stack systems, data tooling, and interface engineering.",
-    iconKeys: ["Java", "TypeScript", "Python", "JavaScript", "HTML", "CSS"],
-    tools: ["Java", "TypeScript", "Python", "JavaScript", "HTML", "CSS"],
+      "Core languages used across full stack systems, data tooling, and interface engineering.",
+    iconKeys: ["TypeScript", "Python", "Java", "SQL", "JavaScript"],
+    tools: ["TypeScript", "Python", "Java", "SQL", "JavaScript"],
   },
   {
-    title: "Libraries & Frameworks",
+    title: "Frontend",
     description:
-      "Modern front-end and backend frameworks for scalable product delivery and service architecture.",
-    iconKeys: ["React", "Next.js", "FastAPI", "Express.js", "Node.js"],
-    tools: ["React", "Next.js", "FastAPI", "Express.js", "Node.js"],
+      "Modern React stacks for responsive product interfaces, design systems, and app architecture.",
+    iconKeys: ["React", "Next.js", "Zustand", "Tailwind CSS", "Shadcn/UI"],
+    tools: ["React", "Next.js", "Zustand", "Tailwind CSS", "Shadcn/UI"],
   },
   {
-    title: "Databases & Querying",
+    title: "Backend",
     description:
-      "Relational and document data stores with SQL-first workflows and performance-first modeling.",
-    iconKeys: ["MySQL", "PostgreSQL", "MongoDB", "SQL"],
-    tools: ["MySQL", "PostgreSQL", "MongoDB", "SQL"],
+      "API and service layers for scalable backends, realtime channels, and integration-heavy systems.",
+    iconKeys: ["FastAPI", "Node.js", "Express.js", "REST API", "WebSockets"],
+    tools: ["FastAPI", "Node.js", "Express.js", "REST API", "WebSockets"],
+  },
+  {
+    title: "Databases",
+    description:
+      "Relational and document stores with SQL-first modeling and performance-minded data access.",
+    iconKeys: ["PostgreSQL", "MongoDB", "MySQL", "SQL"],
+    tools: ["PostgreSQL", "MongoDB", "MySQL", "SQL"],
   },
   {
     title: "Cloud & DevOps",
     description:
-      "Infrastructure, deployments, and automation practices that keep systems reliable at scale.",
+      "Infrastructure, containers, and delivery pipelines that keep systems reliable at scale.",
     iconKeys: ["AWS", "GCP", "Docker", "CI/CD", "Git"],
     tools: ["AWS", "GCP", "Docker", "CI/CD", "Git"],
   },
   {
-    title: "Product Engineering",
+    title: "Systems & Concepts",
     description:
-      "API delivery, system integration, and performance-minded frontend development.",
-    iconKeys: ["REST API", "Performance", "Architecture", "Systems"],
-    tools: ["REST API", "Performance", "Architecture", "Systems"],
+      "Domain concepts spanning realtime pipelines, telemetry platforms, and dense data visualization.",
+    iconKeys: ["Real-Time Systems", "Telemetry", "Data Visualization", "uPlot"],
+    tools: ["Real-Time Systems", "Telemetry", "Data Visualization", "uPlot"],
   },
   {
-    title: "Tooling & Practices",
+    title: "Desktop",
     description:
-      "Daily developer workflow tooling and AI-assisted practices for faster iteration.",
-    iconKeys: ["Visual Studio", "Prompt Engineering"],
-    tools: ["Visual Studio", "Prompt Engineering"],
+      "Cross-platform desktop application tooling for native-feeling engineering software.",
+    iconKeys: ["Tauri", "PyQt5"],
+    tools: ["Tauri", "PyQt5"],
   },
 ];

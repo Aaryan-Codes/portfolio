@@ -10,15 +10,13 @@ const ProjectsSection = () => {
   return (
     <section id="projects" className="portfolio-shell theme-default py-24 md:py-32">
       <motion.div {...fadeInUp}>
-        <h2 className="section-title font-cabinet text-4xl font-semibold tracking-tight md:text-6xl">
+        <p className="section-label">Selected work</p>
+        <h2 className="section-title mt-3 font-cabinet text-[clamp(2.2rem,5.5vw,4.5rem)] font-semibold tracking-tight">
           Selected Projects
         </h2>
       </motion.div>
 
-      <motion.div
-        {...staggerContainer}
-        className="mt-10 grid gap-7 md:mt-14"
-      >
+      <motion.div {...staggerContainer} className="mt-10 grid gap-7 md:mt-14">
         {projects.map((project, index) => {
           const lightCard = index % 2 === 1;
 
@@ -31,11 +29,9 @@ const ProjectsSection = () => {
                 lightCard ? "card-surface-light theme-inverse" : "card-surface theme-default",
               ].join(" ")}
             >
-              <div className="flex flex-wrap items-center gap-3">
-                <h3 className="section-title font-cabinet text-3xl md:text-4xl">
-                  {project.title}
-                </h3>
-              </div>
+              <h3 className="section-title font-cabinet text-[clamp(1.5rem,3vw,2.25rem)]">
+                {project.title}
+              </h3>
               <p className="section-copy mt-5 max-w-3xl md:text-lg">{project.description}</p>
               <ul className="mt-5 flex flex-wrap gap-2">
                 {project.stack.map((item) => (
@@ -57,6 +53,8 @@ const ProjectsSection = () => {
                 href={project.href}
                 variant={lightCard ? "soft" : "secondary"}
                 className="mt-8"
+                target="_blank"
+                rel="noopener noreferrer"
               >
                 {project.ctaLabel}
               </ButtonLink>

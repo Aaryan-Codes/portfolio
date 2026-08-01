@@ -24,7 +24,7 @@ function CountUp({ value, suffix }: { value: number; suffix: string }) {
   }, [spring, shouldReduceMotion, value]);
 
   return (
-    <motion.span className="section-title font-cabinet text-4xl md:text-6xl">
+    <motion.span className="section-title font-cabinet text-[clamp(2rem,5vw,3.75rem)]">
       <motion.span>{rounded}</motion.span>
       {suffix}
     </motion.span>
@@ -36,7 +36,7 @@ const MetricsSection = () => {
     <section id="metrics" className="portfolio-shell theme-default py-24 md:py-32">
       <motion.h2
         {...fadeInUp}
-        className="section-title font-cabinet text-4xl font-semibold tracking-tight md:text-6xl"
+        className="section-title font-cabinet text-[clamp(2.2rem,5.5vw,4.5rem)] font-semibold tracking-tight"
       >
         Metrics
       </motion.h2>

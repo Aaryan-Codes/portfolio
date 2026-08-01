@@ -5,8 +5,8 @@ export type Metric = {
 };
 
 export const metrics: Metric[] = [
-  { value: 2, suffix: "+", label: "Years Experience" },
+  { value: 3, suffix: "+", label: "Years Experience" },
   { value: 500, suffix: "+", label: "DSA Problems Solved" },
-  { value: 3, suffix: "+", label: "Production Systems Built" },
+  { value: 4, suffix: "+", label: "Production Systems Built" },
   { value: 10, suffix: "M+", label: "Data Points Processed" },
 ];

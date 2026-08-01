@@ -15,6 +15,10 @@ interface Icon {
 interface IconCloudProps {
   icons?: React.ReactNode[]
   images?: string[]
+  /** Labels parallel to `icons`, used for highlight matching */
+  iconLabels?: string[]
+  /** Labels that should glow / scale up on the sphere */
+  highlightedLabels?: string[]
   className?: string
   size?: number
 }
@@ -26,6 +30,8 @@ function easeOutCubic(t: number): number {
 export function IconCloud({
   icons,
   images,
+  iconLabels = [],
+  highlightedLabels = [],
   className,
   size = 320,
 }: IconCloudProps) {
@@ -43,13 +49,23 @@ export function IconCloud({
     duration: number
   } | null>(null)
   const animationFrameRef = useRef<number>(0)
-  const rotationRef = useRef({ x: 0, y: 0 })
+  const rotationRef = useRef({ x: 0.42, y: 0.65 })
   const iconCanvasesRef = useRef<HTMLCanvasElement[]>([])
   const imagesLoadedRef = useRef<boolean[]>([])
   const isInViewRef = useRef(true)
   const isPageVisibleRef = useRef(true)
   const prefersReducedMotionRef = useRef(false)
   const resumeAnimationRef = useRef<(() => void) | null>(null)
+  const highlightedSetRef = useRef<Set<string>>(new Set())
+  const iconLabelsRef = useRef<string[]>(iconLabels)
+
+  useEffect(() => {
+    highlightedSetRef.current = new Set(highlightedLabels)
+  }, [highlightedLabels])
+
+  useEffect(() => {
+    iconLabelsRef.current = iconLabels
+  }, [iconLabels])
   const iconPositions = useMemo(() => {
     const items = icons ?? images ?? []
     const nextIcons: Icon[] = []
@@ -57,6 +73,8 @@ export function IconCloud({
 
     const offset = 2 / numIcons
     const increment = Math.PI * (3 - Math.sqrt(5))
+    // Slightly larger sphere radius so icons feel less congested
+    const radius = 118
 
     for (let i = 0; i < numIcons; i++) {
       const y = i * offset - 1 + offset / 2
@@ -67,9 +85,9 @@ export function IconCloud({
       const z = Math.sin(phi) * r
 
       nextIcons.push({
-        x: x * 100,
-        y: y * 100,
-        z: z * 100,
+        x: x * radius,
+        y: y * radius,
+        z: z * radius,
         scale: 1,
         opacity: 1,
         id: i,
@@ -291,7 +309,11 @@ export function IconCloud({
         const dx = mousePosRef.current.x - centerX
         const dy = mousePosRef.current.y - centerY
         const distance = Math.sqrt(dx * dx + dy * dy)
-        const speed = 0.003 + (distance / maxDistance) * 0.01
+        const mouseInfluence = 0.002 + (distance / maxDistance) * 0.006
+
+        // Always keep a gentle idle spin so the sphere never looks frozen/packed
+        const autoSpinY = 0.0055
+        const autoSpinX = 0.0014
 
         if (targetRotationRef.current) {
           const targetRotation = targetRotationRef.current
@@ -313,12 +335,22 @@ export function IconCloud({
           }
         } else if (!isDraggingRef.current) {
           rotationRef.current = {
-            x: rotationRef.current.x + (dy / canvas.height) * speed,
-            y: rotationRef.current.y + (dx / canvas.width) * speed,
+            x:
+              rotationRef.current.x +
+              autoSpinX +
+              (dy / canvas.height) * mouseInfluence,
+            y:
+              rotationRef.current.y +
+              autoSpinY +
+              (dx / canvas.width) * mouseInfluence,
           }
         }
 
-        iconPositions.forEach((icon, index) => {
+        const highlightSet = highlightedSetRef.current
+        const labels = iconLabelsRef.current
+        const hasHighlights = highlightSet.size > 0
+
+        const projected = iconPositions.map((icon, index) => {
           const cosX = Math.cos(rotationRef.current.x)
           const sinX = Math.sin(rotationRef.current.x)
           const cosY = Math.cos(rotationRef.current.y)
@@ -328,8 +360,23 @@ export function IconCloud({
           const rotatedZ = icon.x * sinY + icon.z * cosY
           const rotatedY = icon.y * cosX + rotatedZ * sinX
 
-          const scale = (rotatedZ + 200) / 300
-          const opacity = Math.max(0.2, Math.min(1, (rotatedZ + 150) / 200))
+          return { icon, index, rotatedX, rotatedY, rotatedZ }
+        })
+
+        // Paint back-to-front so depth reads clearly
+        projected.sort((a, b) => a.rotatedZ - b.rotatedZ)
+
+        projected.forEach(({ icon, index, rotatedX, rotatedY, rotatedZ }) => {
+          const label = labels[index]
+          const isHighlighted = hasHighlights && label ? highlightSet.has(label) : false
+          const depthScale = (rotatedZ + 220) / 320
+          const depthOpacity = Math.max(0.18, Math.min(1, (rotatedZ + 160) / 220))
+          const scale = depthScale * (isHighlighted ? 1.22 : hasHighlights ? 0.88 : 1)
+          const opacity = isHighlighted
+            ? Math.min(1, depthOpacity + 0.4)
+            : hasHighlights
+              ? depthOpacity * 0.32
+              : depthOpacity
 
           ctx.save()
           ctx.translate(
@@ -340,20 +387,30 @@ export function IconCloud({
           ctx.globalAlpha = opacity
 
           if (icons || images) {
-            // Only try to render icons/images if they exist
             if (
               iconCanvasesRef.current[index] &&
               imagesLoadedRef.current[index]
             ) {
               ctx.drawImage(iconCanvasesRef.current[index], -20, -20, 40, 40)
+
+              if (isHighlighted) {
+                ctx.globalCompositeOperation = "source-atop"
+                ctx.fillStyle = "#ece8df"
+                ctx.fillRect(-20, -20, 40, 40)
+                ctx.globalCompositeOperation = "source-over"
+              } else if (hasHighlights) {
+                ctx.globalCompositeOperation = "source-atop"
+                ctx.fillStyle = "#6b6b73"
+                ctx.fillRect(-20, -20, 40, 40)
+                ctx.globalCompositeOperation = "source-over"
+              }
             }
           } else {
-            // Show numbered circles if no icons/images are provided
             ctx.beginPath()
             ctx.arc(0, 0, 20, 0, Math.PI * 2)
-            ctx.fillStyle = "#4444ff"
+            ctx.fillStyle = isHighlighted ? "#ece8df" : "#4444ff"
             ctx.fill()
-            ctx.fillStyle = "white"
+            ctx.fillStyle = isHighlighted ? "#111113" : "white"
             ctx.textAlign = "center"
             ctx.textBaseline = "middle"
             ctx.font = "16px Arial"

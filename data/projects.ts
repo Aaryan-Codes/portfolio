@@ -9,58 +9,43 @@ export type Project = {
 
 export const projects: Project[] = [
   {
-    title: "Sarla Aviation",
-    description:
-      "Telemetry analysis platform with Grafana-like dashboards for high-volume aerospace time-series workflows.",
-    highlights: [
-      "Millions of data points processed",
-      "M4 progressive rendering",
-      "Real-time and historical exploration",
-    ],
-    stack: [
-      { label: "Next.js" },
-      { label: "FastAPI" },
-      { label: "MongoDB" },
-      { label: "Docker" },
-      { label: "uPlot" },
-    ],
-    ctaLabel: "View Case Study",
-    href: "#",
-  },
-  {
     title: "CoffeeTable.VC",
     description:
-      "AI-first investment research platform where pitch decks become editable investment memos in a guided workflow.",
+      "AI-powered investment research platform that turns company data and documents into decision-ready investment memos.",
     highlights: [
-      "Pitch deck ingestion pipeline",
-      "AI memo generation",
-      "Collaborative live editing",
+      "Pitch deck ingestion and asynchronous memo generation",
+      "Collaborative Slate editor workflow for live memo editing",
+      "Backend orchestration, access control, and editor sync",
     ],
     stack: [
-      { label: "Next.js" },
       { label: "TypeScript" },
-      { label: "AI Workflows" },
+      { label: "React" },
+      { label: "Express.js" },
       { label: "PostgreSQL" },
+      { label: "AWS" },
+      { label: "AI Workflows" },
     ],
-    ctaLabel: "View Case Study",
-    href: "#",
+    ctaLabel: "View Live",
+    href: "https://www.coffeetable.vc/",
   },
   {
     title: "Makura World",
     description:
-      "Creator-commerce marketplace connecting independent creators with buyers through discovery and conversion focused UX.",
+      "Full-stack creator marketplace connecting independent creators with buyers through a unified commerce platform.",
     highlights: [
-      "Marketplace architecture",
-      "Search and discovery flows",
-      "End-to-end transaction journey",
+      "Authentication and role-based access control",
+      "Payments and creator/admin management systems",
+      "End-to-end marketplace architecture on GCP",
     ],
     stack: [
+      { label: "TypeScript" },
       { label: "Next.js" },
       { label: "Node.js" },
-      { label: "Payments" },
-      { label: "Cloud" },
+      { label: "Express.js" },
+      { label: "MongoDB" },
+      { label: "GCP" },
     ],
-    ctaLabel: "View Case Study",
-    href: "#",
+    ctaLabel: "View Live",
+    href: "https://www.makura.world/",
   },
 ];

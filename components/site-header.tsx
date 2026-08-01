@@ -3,16 +3,20 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import AsLogo from "@/components/brand/as-logo";
+import { usePortfolioScroll } from "@/components/chapters/scroll-context";
+import { chapters, type ChapterId } from "@/lib/chapters";
 
 const navItems = [
-  { label: "About", href: "#about" },
-  { label: "Skills", href: "#work" },
-  { label: "Projects", href: "#projects" },
-  { label: "Contact", href: "#contact" },
+  { label: "About", id: "about" as ChapterId },
+  { label: "Skills", id: "skills" as ChapterId },
+  { label: "Projects", id: "projects" as ChapterId },
+  { label: "Contact", id: "contact" as ChapterId },
 ];
 
 export default function SiteHeader() {
   const [isOpen, setIsOpen] = useState(false);
+  const { scrollToSection, activeSection } = usePortfolioScroll();
 
   useEffect(() => {
     const onResize = () => {
@@ -22,39 +26,50 @@ export default function SiteHeader() {
     };
 
     window.addEventListener("resize", onResize);
-    return () => {
-      window.removeEventListener("resize", onResize);
-    };
+    return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  return (
-    <header className="pointer-events-none fixed inset-x-0 top-4 z-40">
-      <div className="portfolio-shell">
-        <div className="pointer-events-auto mx-auto flex items-center justify-between rounded-full border border-white/10 bg-[rgba(14,14,16,0.62)] px-4 py-3 shadow-[0_30px_80px_-36px_rgba(0,0,0,0.8)] backdrop-blur-2xl md:px-6">
-          <a
-            href="#hero"
-            className="font-cabinet font-semibold tracking-tight text-white transition hover:text-zinc-200"
-          >
-            <motion.p
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
-          className="section-label"
-        >
-          Aaryan Singh
-        </motion.p>
-          </a>
+  const goTo = (id: ChapterId) => {
+    scrollToSection(id);
+    window.history.replaceState(null, "", `#${id}`);
+    setIsOpen(false);
+  };
 
-          <nav className="hidden items-center gap-2 md:flex">
-            {navItems.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="rounded-full px-4 py-2 text-sm text-zinc-300 transition hover:bg-white/[0.05] hover:text-white"
-              >
-                {item.label}
-              </a>
-            ))}
+  return (
+    <header className="pointer-events-none fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-40">
+      <div className="portfolio-shell">
+        <div className="pointer-events-auto mx-auto flex items-center justify-between rounded-full border border-white/10 bg-[rgba(14,14,16,0.62)] px-3 py-2.5 shadow-[0_30px_80px_-36px_rgba(0,0,0,0.8)] backdrop-blur-2xl md:px-5">
+          <button
+            type="button"
+            onClick={() => goTo("hero")}
+            aria-label="Aaryan Singh — go to intro"
+            className="flex items-center gap-2.5 rounded-full pr-2 transition hover:opacity-90"
+          >
+            <AsLogo size="sm" className="h-9 w-9" />
+            <span className="hidden font-cabinet text-sm font-semibold tracking-tight text-white sm:inline">
+              Aaryan Singh
+            </span>
+          </button>
+
+          <nav className="hidden items-center gap-1 md:flex">
+            {navItems.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => goTo(item.id)}
+                  className={[
+                    "rounded-full px-4 py-2 text-sm transition",
+                    isActive
+                      ? "bg-white/[0.08] text-white"
+                      : "text-zinc-300 hover:bg-white/[0.05] hover:text-white",
+                  ].join(" ")}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
           </nav>
 
           <button
@@ -80,15 +95,16 @@ export default function SiteHeader() {
               className="pointer-events-auto mt-3 rounded-[1.75rem] border border-white/10 bg-[rgba(14,14,16,0.72)] p-3 shadow-[0_28px_80px_-36px_rgba(0,0,0,0.86)] backdrop-blur-2xl md:hidden"
             >
               <div className="grid gap-1">
-                {navItems.map((item) => (
-                  <a
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setIsOpen(false)}
-                    className="rounded-2xl px-4 py-3 text-sm text-zinc-200 transition hover:bg-white/[0.06] hover:text-white"
+                {chapters.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => goTo(item.id)}
+                    className="flex items-center justify-between rounded-2xl px-4 py-3 text-left text-sm text-zinc-200 transition hover:bg-white/[0.06] hover:text-white"
                   >
-                    {item.label}
-                  </a>
+                    <span>{item.label}</span>
+                    <span className="text-xs tabular-nums text-zinc-500">{item.shortLabel}</span>
+                  </button>
                 ))}
               </div>
             </motion.nav>

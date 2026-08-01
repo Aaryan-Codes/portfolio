@@ -332,6 +332,11 @@
   .hero-float {
     animation: none;
   }
+
+  [data-skill-card] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 
 @media (max-width: 640px) {

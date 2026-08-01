@@ -51,35 +51,45 @@ export function PortfolioScrollProvider({ children }: { children: ReactNode }) {
   const [progress, setProgress] = useState(0);
   const [activeSection, setActiveSection] = useState<ChapterId>("hero");
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  // Default compact so phones never briefly mount Lenis / ScrollTrigger.
+  const [isCompact, setIsCompact] = useState(true);
 
   const scrollToSection = useCallback(
     (id: ChapterId | string, immediate = false) => {
       const target = document.getElementById(id);
       if (!target) return;
 
-      if (lenisRef.current) {
-        lenisRef.current.scrollTo(target, {
-          offset: -24,
-          immediate: immediate || prefersReducedMotion,
-          duration: 1.15,
+      // Prefer native scroll on compact devices — more reliable with mobile menus
+      if (isCompact || prefersReducedMotion || !lenisRef.current) {
+        target.scrollIntoView({
+          behavior: prefersReducedMotion || immediate ? "auto" : "smooth",
+          block: "start",
         });
         return;
       }
 
-      target.scrollIntoView({
-        behavior: prefersReducedMotion || immediate ? "auto" : "smooth",
-        block: "start",
+      lenisRef.current.scrollTo(target, {
+        offset: -88,
+        immediate,
+        duration: 1.15,
       });
     },
-    [prefersReducedMotion],
+    [prefersReducedMotion, isCompact],
   );
 
   useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setPrefersReducedMotion(media.matches);
-    sync();
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
+    const motionMedia = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const compactMedia = window.matchMedia("(max-width: 1023px)");
+    const syncMotion = () => setPrefersReducedMotion(motionMedia.matches);
+    const syncCompact = () => setIsCompact(compactMedia.matches);
+    syncMotion();
+    syncCompact();
+    motionMedia.addEventListener("change", syncMotion);
+    compactMedia.addEventListener("change", syncCompact);
+    return () => {
+      motionMedia.removeEventListener("change", syncMotion);
+      compactMedia.removeEventListener("change", syncCompact);
+    };
   }, []);
 
   useEffect(() => {
@@ -95,7 +105,8 @@ export function PortfolioScrollProvider({ children }: { children: ReactNode }) {
       setActiveSection(resolveActiveSection());
     };
 
-    if (prefersReducedMotion) {
+    // Mobile / reduced motion: native scroll only (better perf + menu reliability)
+    if (prefersReducedMotion || isCompact) {
       window.addEventListener("scroll", onNativeScroll, { passive: true });
       onNativeScroll();
       return () => window.removeEventListener("scroll", onNativeScroll);
@@ -173,7 +184,7 @@ export function PortfolioScrollProvider({ children }: { children: ReactNode }) {
       lenis?.destroy();
       lenisRef.current = null;
     };
-  }, [prefersReducedMotion]);
+  }, [prefersReducedMotion, isCompact]);
 
   useEffect(() => {
     const onHash = () => {

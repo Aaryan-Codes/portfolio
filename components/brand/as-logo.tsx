@@ -9,6 +9,8 @@ type AsLogoProps = {
   animated?: boolean;
   size?: "sm" | "md" | "lg" | "xl";
   inverse?: boolean;
+  /** When false, renders only the AS mark — no decorative rings. */
+  orbit?: boolean;
 };
 
 const sizeMap = {
@@ -23,6 +25,7 @@ export default function AsLogo({
   animated = true,
   size = "md",
   inverse = false,
+  orbit = true,
 }: AsLogoProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const stroke = inverse ? "currentColor" : "currentColor";
@@ -35,11 +38,11 @@ export default function AsLogo({
     if (prefersReduced) return;
 
     const mark = svg.querySelector<SVGGElement>("[data-as-mark]");
-    const orbit = svg.querySelector<SVGCircleElement>("[data-as-orbit]");
+    const orbitEl = svg.querySelector<SVGCircleElement>("[data-as-orbit]");
     const paths = svg.querySelectorAll<SVGPathElement>("[data-as-stroke]");
 
-    if (orbit) {
-      orbit.style.strokeDasharray = "6 10";
+    if (orbitEl) {
+      orbitEl.style.strokeDasharray = "6 10";
     }
 
     const drawable = createDrawable(paths);
@@ -72,8 +75,8 @@ export default function AsLogo({
         })
       : null;
 
-    const spin = orbit
-      ? animate(orbit, {
+    const spin = orbitEl
+      ? animate(orbitEl, {
           rotate: "1turn",
           duration: 14000,
           ease: "linear",
@@ -97,38 +100,44 @@ export default function AsLogo({
       className={cn(sizeMap[size], "text-[var(--token-color-surface-light)]", className)}
       fill="none"
     >
-      <circle
-        data-as-orbit
-        cx="32"
-        cy="32"
-        r="29"
-        stroke={stroke}
-        strokeWidth="1"
-        opacity="0.35"
-        style={{ transformOrigin: "32px 32px" }}
-      />
-      <circle cx="32" cy="32" r="24.5" stroke={stroke} strokeWidth="1" opacity="0.18" />
+      {orbit ? (
+        <>
+          <circle
+            data-as-orbit
+            cx="32"
+            cy="32"
+            r="29"
+            stroke={stroke}
+            strokeWidth="1"
+            opacity="0.35"
+            style={{ transformOrigin: "32px 32px" }}
+          />
+          <circle cx="32" cy="32" r="24.5" stroke={stroke} strokeWidth="1" opacity="0.18" />
+        </>
+      ) : null}
       <g data-as-mark style={{ transformOrigin: "32px 32px" }}>
+        {/* A — geometric, slightly condensed */}
         <path
           data-as-stroke
-          d="M18 46 L32 14 L46 46"
+          d="M19 45.5 L32 15 L45 45.5"
           stroke={stroke}
-          strokeWidth="2.4"
+          strokeWidth="2.55"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
         <path
           data-as-stroke
-          d="M24.5 34 H39.5"
+          d="M25 33.5 H39"
           stroke={stroke}
-          strokeWidth="2.4"
+          strokeWidth="2.55"
           strokeLinecap="round"
         />
+        {/* S — tighter companion stroke, optically balanced to the A */}
         <path
           data-as-stroke
-          d="M40 22 C48 22 48 30 40 31 C32 32 32 40 42 40"
+          d="M39.5 20.5 C47.2 20.5 47.2 29 40 30.2 C32.8 31.4 33 40 42.2 40.5"
           stroke={stroke}
-          strokeWidth="2.4"
+          strokeWidth="2.55"
           strokeLinecap="round"
           fill="none"
         />

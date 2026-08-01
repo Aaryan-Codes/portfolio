@@ -1,8 +1,8 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { Menu, X } from "lucide-react";
 import AsLogo from "@/components/brand/as-logo";
 import { usePortfolioScroll } from "@/components/chapters/scroll-context";
 import { chapters, type ChapterId } from "@/lib/chapters";
@@ -14,103 +14,175 @@ const navItems = [
   { label: "Contact", id: "contact" as ChapterId },
 ];
 
+const mobileItems = chapters.filter((chapter) => chapter.id !== "hero");
+
 export default function SiteHeader() {
   const [isOpen, setIsOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const { scrollToSection, activeSection } = usePortfolioScroll();
 
   useEffect(() => {
-    const onResize = () => {
-      if (window.innerWidth >= 768) {
-        setIsOpen(false);
-      }
-    };
+    setMounted(true);
+  }, []);
 
+  useEffect(() => {
+    const onResize = () => {
+      if (window.innerWidth >= 768) setIsOpen(false);
+    };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.body.style.overflow = prev;
+      document.documentElement.style.overflow = "";
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isOpen]);
+
   const goTo = (id: ChapterId) => {
-    scrollToSection(id);
-    window.history.replaceState(null, "", `#${id}`);
     setIsOpen(false);
+    // Defer scroll so menu unmounts first (avoids Lenis/touch conflicts)
+    window.setTimeout(() => {
+      scrollToSection(id);
+      window.history.replaceState(null, "", `#${id}`);
+    }, 40);
   };
 
-  return (
-    <header className="pointer-events-none fixed inset-x-0 top-[max(0.75rem,env(safe-area-inset-top))] z-40">
-      <div className="portfolio-shell">
-        <div className="pointer-events-auto mx-auto flex items-center justify-between rounded-full border border-white/10 bg-[rgba(14,14,16,0.62)] px-3 py-2.5 shadow-[0_30px_80px_-36px_rgba(0,0,0,0.8)] backdrop-blur-2xl md:px-5">
-          <button
-            type="button"
-            onClick={() => goTo("hero")}
-            aria-label="Aaryan Singh — go to intro"
-            className="flex items-center gap-2.5 rounded-full pr-2 transition hover:opacity-90"
+  const menu =
+    mounted && isOpen
+      ? createPortal(
+          <div
+            className="fixed inset-0 z-[100] md:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation"
           >
-            <AsLogo size="sm" className="h-9 w-9" />
-            <span className="hidden font-cabinet text-sm font-semibold tracking-tight text-white sm:inline">
-              Aaryan Singh
-            </span>
-          </button>
-
-          <nav className="hidden items-center gap-1 md:flex">
-            {navItems.map((item) => {
-              const isActive = activeSection === item.id;
-              return (
+            <button
+              type="button"
+              className="absolute inset-0 bg-black/70"
+              aria-label="Close menu"
+              onClick={() => setIsOpen(false)}
+            />
+            <div className="relative z-10 px-4 pt-[max(0.85rem,env(safe-area-inset-top))]">
+              <div className="flex items-center justify-between rounded-full border border-white/15 bg-[#0c0c0e] px-3.5 py-3">
+                <div className="flex items-center gap-2.5">
+                  <AsLogo size="sm" animated={false} orbit={false} className="h-9 w-9" />
+                  <span className="font-cabinet text-base font-semibold text-[#ece8df]">
+                    Aaryan Singh
+                  </span>
+                </div>
                 <button
-                  key={item.id}
                   type="button"
-                  onClick={() => goTo(item.id)}
-                  className={[
-                    "rounded-full px-4 py-2 text-sm transition",
-                    isActive
-                      ? "bg-white/[0.08] text-white"
-                      : "text-zinc-300 hover:bg-white/[0.05] hover:text-white",
-                  ].join(" ")}
+                  aria-label="Close navigation menu"
+                  onClick={() => setIsOpen(false)}
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#ece8df] text-[#111113]"
                 >
-                  {item.label}
+                  <X className="h-5 w-5" />
                 </button>
-              );
-            })}
-          </nav>
+              </div>
 
-          <button
-            type="button"
-            aria-expanded={isOpen}
-            aria-controls="mobile-nav"
-            aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
-            onClick={() => setIsOpen((open) => !open)}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/12 bg-white/[0.06] text-white transition hover:bg-white/[0.1] md:hidden"
-          >
-            {isOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-          </button>
-        </div>
+              <nav className="mt-3 rounded-[1.5rem] border border-white/12 bg-[#0c0c0e] p-2">
+                <ul className="grid gap-1">
+                  {mobileItems.map((item) => {
+                    const active = activeSection === item.id;
+                    return (
+                      <li key={item.id}>
+                        <button
+                          type="button"
+                          onClick={() => goTo(item.id)}
+                          className={[
+                            "flex w-full items-center justify-between rounded-2xl px-4 py-3.5 text-left",
+                            active ? "bg-white/10 text-white" : "text-zinc-300",
+                          ].join(" ")}
+                        >
+                          <span className="font-cabinet text-lg font-semibold">
+                            {item.label}
+                          </span>
+                          <span className="text-xs tabular-nums text-zinc-500">
+                            {item.shortLabel}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </nav>
+            </div>
+          </div>,
+          document.body,
+        )
+      : null;
 
-        <AnimatePresence>
-          {isOpen ? (
-            <motion.nav
-              id="mobile-nav"
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.24, ease: [0.2, 0.8, 0.2, 1] }}
-              className="pointer-events-auto mt-3 rounded-[1.75rem] border border-white/10 bg-[rgba(14,14,16,0.72)] p-3 shadow-[0_28px_80px_-36px_rgba(0,0,0,0.86)] backdrop-blur-2xl md:hidden"
+  return (
+    <>
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-50 pt-[max(0.85rem,env(safe-area-inset-top))]">
+        <div className="portfolio-shell">
+          <div className="pointer-events-auto flex w-full items-center justify-between gap-3 rounded-full border border-white/14 bg-[rgba(10,10,12,0.88)] px-3.5 py-3 backdrop-blur-xl sm:px-5">
+            <button
+              type="button"
+              onClick={() => goTo("hero")}
+              aria-label="Aaryan Singh — go to intro"
+              className="flex min-w-0 items-center gap-2.5"
             >
-              <div className="grid gap-1">
-                {chapters.map((item) => (
+              <AsLogo
+                size="sm"
+                animated={false}
+                orbit={false}
+                className="h-10 w-10 shrink-0 sm:h-11 sm:w-11"
+              />
+              <span className="truncate font-cabinet text-base font-semibold text-[#ece8df] sm:text-lg">
+                Aaryan Singh
+              </span>
+            </button>
+
+            <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+              {navItems.map((item) => {
+                const active = activeSection === item.id;
+                return (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => goTo(item.id)}
-                    className="flex items-center justify-between rounded-2xl px-4 py-3 text-left text-sm text-zinc-200 transition hover:bg-white/[0.06] hover:text-white"
+                    className={[
+                      "rounded-full px-4 py-2 text-sm transition",
+                      active ? "bg-white/10 text-white" : "text-zinc-300 hover:text-white",
+                    ].join(" ")}
                   >
-                    <span>{item.label}</span>
-                    <span className="text-xs tabular-nums text-zinc-500">{item.shortLabel}</span>
+                    {item.label}
                   </button>
-                ))}
-              </div>
-            </motion.nav>
-          ) : null}
-        </AnimatePresence>
-      </div>
-    </header>
+                );
+              })}
+            </nav>
+
+            <button
+              type="button"
+              aria-expanded={isOpen}
+              aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+              onClick={() => setIsOpen((v) => !v)}
+              className="inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-[#ece8df] px-3.5 text-[#111113] md:hidden"
+            >
+              {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              <span className="font-cabinet text-sm font-semibold">
+                {isOpen ? "Close" : "Menu"}
+              </span>
+            </button>
+          </div>
+        </div>
+      </header>
+      {menu}
+    </>
   );
 }

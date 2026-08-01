@@ -21,20 +21,18 @@ export default function Home() {
           <PaperShaders className="h-full w-full" />
         </div>
 
-        <div className="relative z-10">
-          <SiteHeader />
-          <BrandProgressBadge />
+        <SiteHeader />
+        <BrandProgressBadge />
 
-          <div className="pt-4">
-            <HeroSection />
-            <AboutSection />
-            <SkillsScrollSection />
-            <ProjectsSection />
-            <TimelineSection />
-            <MetricsSection />
-            <ResumeSection />
-            <ContactSection />
-          </div>
+        <div className="relative z-10 pt-4">
+          <HeroSection />
+          <AboutSection />
+          <SkillsScrollSection />
+          <ProjectsSection />
+          <TimelineSection />
+          <MetricsSection />
+          <ResumeSection />
+          <ContactSection />
         </div>
       </main>
     </PortfolioScrollProvider>
